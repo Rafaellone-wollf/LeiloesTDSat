@@ -136,12 +136,75 @@ public class listagemVIEW extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnVenderActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnVenderActionPerformed
-        String id = id_produto_venda.getText();
-        
+         String idTexto = id_produto_venda.getText().trim();
+
+    if (idTexto.isEmpty()) {
+
+        javax.swing.JOptionPane.showMessageDialog(
+                this,
+                "Informe o ID do produto que deseja vender."
+        );
+
+        return;
+    }
+
+    try {
+
+        int id = Integer.parseInt(idTexto);
+
+        if (id <= 0) {
+
+            javax.swing.JOptionPane.showMessageDialog(
+                    this,
+                    "Informe um ID válido."
+            );
+
+            return;
+        }
+
         ProdutosDAO produtosdao = new ProdutosDAO();
-        
-        //produtosdao.venderProduto(Integer.parseInt(id));
-        listarProdutos();
+
+        boolean resultado = produtosdao.venderProduto(id);
+
+        if (resultado) {
+
+            javax.swing.JOptionPane.showMessageDialog(
+                    this,
+                    "Produto vendido com sucesso!",
+                    "Venda realizada",
+                    javax.swing.JOptionPane.INFORMATION_MESSAGE
+            );
+
+            id_produto_venda.setText("");
+
+            listarProdutos();
+
+        } else {
+
+            javax.swing.JOptionPane.showMessageDialog(
+                    this,
+                    "Produto não encontrado ou já vendido.",
+                    "Atenção",
+                    javax.swing.JOptionPane.WARNING_MESSAGE
+            );
+        }
+
+    } catch (NumberFormatException erro) {
+
+        javax.swing.JOptionPane.showMessageDialog(
+                this,
+                "Digite um ID numérico válido."
+        );
+
+    } catch (java.sql.SQLException erro) {
+
+        javax.swing.JOptionPane.showMessageDialog(
+                this,
+                "Erro ao realizar venda: " + erro.getMessage(),
+                "Erro",
+                javax.swing.JOptionPane.ERROR_MESSAGE
+        );
+    }
     }//GEN-LAST:event_btnVenderActionPerformed
 
     private void btnVendasActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnVendasActionPerformed
