@@ -1,5 +1,6 @@
 import java.sql.Connection;
 import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import javax.swing.JOptionPane;
@@ -69,6 +70,43 @@ public class ProdutosDAO {
 
     public ArrayList<ProdutosDTO> listarProdutos() {
 
-        return new ArrayList<>();
+        ArrayList<ProdutosDTO> listagem = new ArrayList<>();
+
+        String sql = """
+                SELECT id, nome, valor, status
+                FROM produtos
+                ORDER BY id
+                """;
+
+        try (
+                Connection conn = new conectaDAO().connectDB();
+                PreparedStatement prep = conn.prepareStatement(sql);
+                ResultSet resultado = prep.executeQuery()
+        ) {
+
+            while (resultado.next()) {
+
+                ProdutosDTO produto = new ProdutosDTO();
+
+                produto.setId(resultado.getInt("id"));
+                produto.setNome(resultado.getString("nome"));
+                produto.setValor(resultado.getInt("valor"));
+                produto.setStatus(resultado.getString("status"));
+
+                listagem.add(produto);
+            }
+
+        } catch (SQLException erro) {
+
+            JOptionPane.showMessageDialog(
+                    null,
+                    "Erro ao listar produtos: "
+                    + erro.getMessage(),
+                    "Erro",
+                    JOptionPane.ERROR_MESSAGE
+            );
+        }
+
+        return listagem;
     }
 }
