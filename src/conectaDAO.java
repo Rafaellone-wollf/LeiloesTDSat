@@ -1,33 +1,54 @@
-
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.SQLException;
+import java.util.Properties;
 import javax.swing.JOptionPane;
+import javax.swing.JPasswordField;
 
-
-
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
-
-/**
- *
- * @author Adm
- */
 public class conectaDAO {
-    
-    public Connection connectDB(){
-        Connection conn = null;
-        
-        try {
-        
-            conn = DriverManager.getConnection("jdbc:mysql://localhost/uc11?user=root&password=");
-            
-        } catch (SQLException erro){
-            JOptionPane.showMessageDialog(null, "Erro ConectaDAO" + erro.getMessage());
+
+    private static final String URL =
+            "jdbc:mysql://localhost:3306/uc11"
+            + "?serverTimezone=America/Sao_Paulo";
+
+    private static final String USUARIO = "root";
+
+    private static String senhaSessao;
+
+    public Connection connectDB() throws SQLException {
+
+        if (senhaSessao == null) {
+
+            JPasswordField campoSenha = new JPasswordField();
+
+            int opcao = JOptionPane.showConfirmDialog(
+                    null,
+                    campoSenha,
+                    "Informe a senha do MySQL",
+                    JOptionPane.OK_CANCEL_OPTION,
+                    JOptionPane.PLAIN_MESSAGE
+            );
+
+            if (opcao != JOptionPane.OK_OPTION) {
+                throw new SQLException("Conexão cancelada.");
+            }
+
+            senhaSessao = new String(campoSenha.getPassword());
         }
-        return conn;
+
+        Properties propriedades = new Properties();
+
+        propriedades.setProperty("user", USUARIO);
+        propriedades.setProperty("password", senhaSessao);
+
+        try {
+
+            return new com.mysql.cj.jdbc.Driver()
+                    .connect(URL, propriedades);
+
+        } catch (SQLException erro) {
+
+            senhaSessao = null;
+            throw erro;
+        }
     }
-    
 }
